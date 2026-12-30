@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогодний мост 2027 — Наша семья</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+:root{--bg-dark:#090b10;--card-bg:rgba(255,255,255,0.04);--card-border:rgba(255,255,255,0.09);--gold:#f5c26b;--gold-glow:rgba(245,194,107,0.25);--text-main:#f3f4f6;--text-muted:#9ca3af}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background-color:var(--bg-dark);background-image:radial-gradient(circle at 15% 15%,rgba(245,194,107,0.08) 0%,transparent 45%),radial-gradient(circle at 85% 80%,rgba(56,189,248,0.07) 0%,transparent 45%);color:var(--text-main);font-family:'Montserrat',sans-serif;min-height:100vh;overflow-x:hidden;line-height:1.6}
+#canvas-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.container{position:relative;z-index:1;max-width:1050px;margin:0 auto;padding:40px 20px 80px}
+header{text-align:center;margin-bottom:50px}
+.badge{display:inline-block;padding:6px 16px;border-radius:50px;background:rgba(245,194,107,0.12);border:1px solid rgba(245,194,107,0.3);color:var(--gold);font-size:0.8rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px}
+h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.3rem);font-weight:600;margin-bottom:16px;background:linear-gradient(135deg,#ffffff 30%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{color:var(--text-muted);max-width:650px;margin:0 auto;font-size:1rem;font-weight:300}
+.clocks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:55px}
+.clock-card{background:var(--card-bg);border:1px solid var(--card-border);backdrop-filter:blur(12px);border-radius:18px;padding:22px;text-align:center;transition:transform 0.3s ease,border-color 0.3s ease}
+.clock-card:hover{transform:translateY(-4px);border-color:rgba(245,194,107,0.4)}
+.clock-city{font-size:0.9rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--gold);font-weight:600;margin-bottom:6px}
+.clock-time{font-size:2.1rem;font-weight:700;letter-spacing:2px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.clock-countdown{font-size:0.82rem;color:var(--text-muted)}
+.clock-countdown span{color:#fff;font-weight:600}
+.section-title{text-align:center;font-size:1.4rem;font-weight:600;margin-bottom:10px}
+.section-hint{text-align:center;color:var(--text-muted);font-size:0.9rem;margin-bottom:35px}
+.cities-wrapper{display:flex;flex-direction:column;gap:28px}
+.city-block{background:var(--card-bg);border:1px solid var(--card-border);border-radius:22px;padding:28px;backdrop-filter:blur(10px)}
+.city-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--card-border);padding-bottom:16px;margin-bottom:20px}
+.city-name{font-size:1.3rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.city-tag{font-size:0.78rem;padding:4px 12px;border-radius:20px;background:rgba(255,255,255,0.06);color:var(--text-muted)}
+.city-desc{font-size:0.92rem;color:var(--text-muted);margin-bottom:20px}
+.people-grid{display:flex;flex-wrap:wrap;gap:12px}
+.person-btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:var(--text-main);padding:12px 20px;border-radius:12px;font-family:inherit;font-size:0.95rem;font-weight:600;cursor:pointer;transition:all 0.25s ease;display:flex;align-items:center;gap:8px}
+.person-btn:hover{background:var(--gold);color:#090b10;border-color:var(--gold);box-shadow:0 0 20px var(--gold-glow);transform:translateY(-2px)}
+.modal-overlay{position:fixed;inset:0;background:rgba(5,7,12,0.85);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100;opacity:0;pointer-events:none;transition:opacity 0.3s ease}
+.modal-overlay.active{opacity:1;pointer-events:auto}
+.modal-card{background:#111520;border:1px solid rgba(245,194,107,0.35);box-shadow:0 20px 60px rgba(0,0,0,0.7),0 0 30px rgba(245,194,107,0.12);border-radius:24px;max-width:500px;width:100%;padding:34px 28px;text-align:center;position:relative;transform:scale(0.92);transition:transform 0.3s ease}
+.modal-overlay.active .modal-card{transform:scale(1)}
+.modal-city{font-size:0.8rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);margin-bottom:8px}
+.modal-name{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:18px;color:#fff}
+.modal-text{font-size:1rem;color:#d1d5db;margin-bottom:26px;line-height:1.7}
+.modal-sign{font-size:0.88rem;color:var(--gold);font-weight:600;margin-bottom:24px}
+.close-btn{background:var(--gold);color:#090b10;border:none;padding:12px 28px;border-radius:12px;font-family:inherit;font-weight:700;font-size:0.92rem;cursor:pointer;transition:transform 0.2s ease,opacity 0.2s ease}
+.close-btn:hover{opacity:0.9;transform:scale(1.03)}
+footer{text-align:center;margin-top:60px;padding-top:25px;border-top:1px solid var(--card-border);color:var(--text-muted);font-size:0.88rem}
+footer strong{color:var(--gold)}
+</style>
+</head>
+<body>
+<canvas id="canvas-bg"></canvas>
+<div class="container">
+<header>
+<div class="badge">Астрахань • Краснодар • Ростов-на-Дону • Лондон</div>
+<h1>Новогодний мост 2027</h1>
+<p class="subtitle">Нас разделяют тысячи километров и три часовых пояса, но в эту ночь мы всё равно встречаем Новый год вместе.</p>
+</header>
+<section class="clocks-grid">
+<div class="clock-card"><div class="clock-city">Астрахань (UTC+4)</div><div class="clock-time" id="time-astrakhan">--:--:--</div><div class="clock-countdown" id="cd-astrakhan">Загрузка...</div></div>
+<div class="clock-card"><div class="clock-city">Ростов и Краснодар (UTC+3)</div><div class="clock-time" id="time-msk">--:--:--</div><div class="clock-countdown" id="cd-msk">Загрузка...</div></div>
+<div class="clock-card"><div class="clock-city">Лондон (UTC+0)</div><div class="clock-time" id="time-london">--:--:--</div><div class="clock-countdown" id="cd-london">Загрузка...</div></div>
+</section>
+<h2 class="section-title">Выбери своё имя</h2>
+<p class="section-hint">Нажми на кнопку, чтобы открыть персональное поздравление на 2027 год</p>
+<div class="cities-wrapper">
+<div class="city-block">
+<div class="city-header"><div class="city-name">📍 Астрахань</div><div class="city-tag">Первыми встречаем 2027-й</div></div>
+<p class="city-desc">Отсюда стартует наша семейная новогодняя эстафета!</p>
+<div class="people-grid">
+<button class="person-btn" onclick="openCard('Бабушка')">✨ Бабушка</button>
+<button class="person-btn" onclick="openCard('Катя (мама)')">✨ Катя</button>
+<button class="person-btn" onclick="openCard('Таня (Астрахань)')">✨ Таня</button>
+</div>
+</div>
+<div class="city-block">
+<div class="city-header"><div class="city-name">📍 Ростов-на-Дону и Краснодар</div><div class="city-tag">+1 час после Астрахани</div></div>
+<p class="city-desc">Южный рубеж семьи — передаём эстафету дальше через 60 минут.</p>
+<div class="people-grid">
+<button class="person-btn" onclick="openCard('Марина')">✨ Марина (Краснодар)</button>
+<button class="person-btn" onclick="openCard('Таня (Ростов)')">✨ Таня</button>
+<button class="person-btn" onclick="openCard('Саша')">✨ Саша</button>
+<button class="person-btn" onclick="openCard('Катя (Ростов)')">✨ Катя</button>
+<button class="person-btn" onclick="openCard('Ваня (Ростов)')">✨ Ваня</button>
+</div>
+</div>
+<div class="city-block">
+<div class="city-header"><div class="city-name">📍 Лондон</div><div class="city-tag">+4 часа после Астрахани</div></div>
+<p class="city-desc">Финальный аккорд нашего семейного марафона — под бой Биг-Бена.</p>
+<div class="people-grid">
+<button class="person-btn" onclick="openCard('Ваня (Лондон)')">✨ Ваня</button>
+<button class="person-btn" onclick="openCard('Камилла')">✨ Камилла</button>
+<button class="person-btn" onclick="openCard('Давид')">✨ Давид</button>
+<button class="person-btn" onclick="openCard('Даня')">✨ Даня</button>
+<button class="person-btn" onclick="openCard('Темир')">✨ Темир</button>
+</div>
+</div>
+</div>
+<footer>Сделано специально для нашей семьи • <strong>Тимофей, декабрь 2026</strong></footer>
+</div>
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="modal-card">
+<div class="modal-city" id="m-city">Город</div>
+<div class="modal-name" id="m-name">Имя</div>
+<div class="modal-text" id="m-text">Текст поздравления</div>
+<div class="modal-sign">С Новым 2027 годом! Твой Тимофей 🎄</div>
+<button class="close-btn" onclick="closeModal()">Закрыть и запустить салют</button>
+</div>
+</div>
+<script>
+const wishes={
+'Бабушка':{city:'Астрахань',name:'Дорогая Бабушка!',text:'Спасибо тебе за твоё тепло, мудрость и заботу, которые чувствуются даже на расстоянии. Желаю тебе в 2027 году самого крепкого здоровья, спокойствия, бодрости и чтобы мы как можно чаще собирались все вместе!'},
+'Катя (мама)':{city:'Астрахань',name:'Мама Катя!',text:'Спасибо тебе за всё, что ты делаешь для нас каждый день, за твою поддержку и понимание. Пусть 2027 год принесёт тебе побольше поводов для улыбок, лёгкости во всех делах и исполнения твоих желаний!'},
+'Таня (Астрахань)':{city:'Астрахань',name:'Таня!',text:'С наступающим Новым годом, сестрёнка! Желаю тебе в 2027-м крутых моментов, успехов во всех твоих идеях, верных друзей рядом и поменьше поводов для скуки. Дальше — больше!'},
+'Марина':{city:'Краснодар',name:'Марина!',text:'Передаю новогодний привет в солнечный Краснодар! Пусть 2027 год будет для тебя максимально ярким, продуктивным и счастливым. Желаю крутых достижений, гармонии и отличного настроения круглый год!'},
+'Таня (Ростов)':{city:'Ростов-на-Дону',name:'Таня!',text:'С наступающим 2027 годом! Желаю, чтобы в новом году в доме всегда царили уют, радость и гармония. Пусть каждый день приносит хорошие новости, силы на все планы и побольше поводов для гордости!'},
+'Саша':{city:'Ростов-на-Дону',name:'Саша!',text:'С Новым годом! Желаю в 2027-м стального здоровья, энергии, реализации самых смелых планов и отличного настроения. Пусть любые задачи решаются легко и с удовольствием!'},
+'Катя (Ростов)':{city:'Ростов-на-Дону',name:'Катя!',text:'С наступающим 2027 годом! Пусть этот год откроет для тебя новые крутые возможности, принесёт много ярких впечатлений, вдохновения и удачи во всём, за что ты берёшься!'},
+'Ваня (Ростов)':{city:'Ростов-на-Дону',name:'Ваня!',text:'С Новым годом, братишка! Желаю тебе в 2027-м побольше крутых побед, интересных увлечений, верных друзей и отличного настроения каждый день. Расти сильным и целеустремлённым!'},
+'Ваня (Лондон)':{city:'Лондон',name:'Ваня!',text:'Огромный новогодний привет в Лондон! Пусть 2027 год принесёт мощную энергию, успех во всех проектах и планах, а расстояние никогда не мешает нам оставаться одной дружной семьёй!'},
+'Камилла':{city:'Лондон',name:'Камилла!',text:'С наступающим 2027 годом! Пусть даже сквозь лондонскую погоду этот год светит для тебя максимально ярко. Желаю счастья, вдохновения, уюта и множества прекрасных моментов!'},
+'Давид':{city:'Лондон',name:'Давид!',text:'С Новым 2027 годом! Желаю тебе крутых приключений, новых открытий, успехов во всём, что тебе интересно, и отличного настроения на весь год!'},
+'Даня':{city:'Лондон',name:'Даня!',text:'С наступающим 2027 годом! Пусть новый год принесёт много поводов для смеха, крутых подарков, интересных игр и побед во всех твоих делах!'},
+'Темир':{city:'Лондон',name:'Темир!',text:'С Новым 2027 годом! Желаю тебе море позитива, крутых впечатлений, энергии и всего самого лучшего в новом году. Привет из Астрахани!'}
+};
+function updateClocks(){
+const now=new Date();
+const utcMs=now.getTime()+(now.getTimezoneOffset()*60000);
+const zones=[{id:'astrakhan',offset:4},{id:'msk',offset:3},{id:'london',offset:0}];
+zones.forEach(z=>{
+const cityTime=new Date(utcMs+z.offset*3600000);
+const h=String(cityTime.getHours()).padStart(2,'0');
+const m=String(cityTime.getMinutes()).padStart(2,'0');
+const s=String(cityTime.getSeconds()).padStart(2,'0');
+document.getElementById('time-'+z.id).textContent=h+':'+m+':'+s;
+const target=new Date(Date.UTC(2027,0,1,0,0,0)-z.offset*3600000);
+const diff=target-now;
+const cdEl=document.getElementById('cd-'+z.id);
+if(diff<=0){cdEl.innerHTML='<span>🎉 С Новым 2027 годом!</span>';}
+else{
+const days=Math.floor(diff/(1000*60*60*24));
+const hours=Math.floor((diff/(1000*60*60))%24);
+const mins=Math.floor((diff/1000/60)%60);
+const secs=Math.floor((diff/1000)%60);
+cdEl.innerHTML='До 2027: <span>'+days+'д '+hours+'ч '+mins+'м '+secs+'с</span>';
+}
+});
+}
+setInterval(updateClocks,1000);updateClocks();
+function openCard(key){
+const data=wishes[key];if(!data)return;
+document.getElementById('m-city').textContent=data.city;
+document.getElementById('m-name').textContent=data.name;
+document.getElementById('m-text').textContent=data.text;
+document.getElementById('modal').classList.add('active');
+launchFirework(window.innerWidth/2,window.innerHeight/2);
+}
+function closeModal(){
+document.getElementById('modal').classList.remove('active');
+launchFirework(Math.random()*window.innerWidth,window.innerHeight*0.4);
+}
+const canvas=document.getElementById('canvas-bg');
+const ctx=canvas.getContext('2d');
+let width,height,snowflakes=[],sparks=[];
+function resize(){width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight;}
+window.addEventListener('resize',resize);resize();
+for(let i=0;i<65;i++){snowflakes.push({x:Math.random()*width,y:Math.random()*height,r:Math.random()*2+0.8,speedY:Math.random()*0.7+0.3,speedX:(Math.random()-0.5)*0.4,alpha:Math.random()*0.5+0.2});}
+function launchFirework(x,y){
+const colors=['#f5c26b','#ffffff','#38bdf8','#fb7185','#a78bfa'];
+for(let i=0;i<45;i++){
+const angle=(Math.PI*2*i)/45;const speed=Math.random()*4+1.5;
+sparks.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,alpha:1,color:colors[Math.floor(Math.random()*colors.length)]});
+}
+}
+function animate(){
+ctx.clearRect(0,0,width,height);
+snowflakes.forEach(f=>{
+f.y+=f.speedY;f.x+=f.speedX;
+if(f.y>height)f.y=-5;if(f.x>width)f.x=0;if(f.x<0)f.x=width;
+ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,'+f.alpha+')';ctx.fill();
+});
+for(let i=sparks.length-1;i>=0;i--){
+const s=sparks[i];s.x+=s.vx;s.y+=s.vy;s.vy+=0.05;s.alpha-=0.018;
+if(s.alpha<=0){sparks.splice(i,1);continue;}
+ctx.beginPath();ctx.arc(s.x,s.y,2.2,0,Math.PI*2);ctx.fillStyle=s.color;ctx.globalAlpha=s.alpha;ctx.fill();ctx.globalAlpha=1;
+}
+requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
